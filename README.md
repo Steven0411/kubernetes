@@ -89,11 +89,11 @@
 ## Task 4: Get a NodePort service running
 
 1. create a kubernetes service for nginx named nginx-service.yml
-2. run `kubectl create nginx-service.yml` to create the service
+2. run `kubectl create -f nginx-service.yml` to create the service
 3. run `kubectl get service` to get information about the service
 4. go to port 30001 on localhost you may see the modified version of the nginx homepage
    * if you get a unable to connect error the issue is likely that the service isnt reachable from outside the cluster
-   * this could be because the nodeIP is private or the port is not exposed correctly
+   * this is a common error when using docker desktop and WSL2 as sometimes this doesn't expose nodeports to windows reliably
    * you can use port forwarding to get around these issues run `kubectl port-forward service/nginx-svc 8080:80` and go to localhost:8080 to see the modified web page
    * using port forwarding is more reliable since nodeport may be exposed properly depending on cluster setup or network configuration
 
@@ -105,3 +105,29 @@
 4. run `kubectl describe pod [podname]` to get detailed information on the pod
 
 ## Task 6: Increase replicas with no downtime 
+
+* Method 1: Edit the deployment file in real-time:
+  1. run `kubectl get deployment` to check how many replicas there are
+  2. run `kubectl edit deployment nginx-deployment` to open the deployment file for nginx-deployment
+  3. in the deployment file change the number of replicas to 4 and save the change
+  4. rerun the get command to check the changes have been made 
+* Method 2: Apply a modified deployment file:
+  1. in the yaml file for the deployment edit the number of replicas to 5
+  2. run `kubectl apply -f nginx-deploy.yml` this apply the changes you made to the yml file to the deployment
+  3. run the get command to check the changes have been made
+* Method 3: Use the scale command:
+  1. run `kubectl scale --replicas=6 deployment nginx-deployment` this scales the number of replicas up
+  2. run the get command to check the changes have been made
+
+## Task 7: Delete K8s deployments and services
+
+* run `kubectl delete -f nginx-deploy.yml` and `kubectl delete -f nginx-service.yml` to delete the deployment and service
+  * this also deletes the replicasets and pods
+* run `kubectl get deploy,svc,pods,rs` to check everything was deleted correctly
+  
+## Task 8: K8s deployment of NodeJS Sparta test app 
+
+![app-architecture](Images/app-architecture.PNG)
+
+* run the create command on the deploy and service for the app
+* use port-forwarding to run the app on port8080

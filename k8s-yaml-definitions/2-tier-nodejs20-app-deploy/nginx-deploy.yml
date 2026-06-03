@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nginx-deployment
+  name: app-deployment
   labels:
-    app: nginx
+    app: app
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: nginx
+      app: app
   template:
     metadata:
       labels:
-        app: nginx
+        app: app
     spec:
       containers:
-        - name: nginx
-          image: daraymonsta/nginx-257:dreamteam
+        - name: sparta-app
+          image: steven0411/sparta-app:latest
           ports:
             - containerPort: 80
