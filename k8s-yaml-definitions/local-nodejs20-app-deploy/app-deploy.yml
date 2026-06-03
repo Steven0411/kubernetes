@@ -18,4 +18,4 @@ spec:
         - name: sparta-app
           image: steven0411/sparta-app:latest
           ports:
-            - containerPort: 80
+            - containerPort: 3000

@@ -129,5 +129,14 @@
 
 ![app-architecture](Images/app-architecture.PNG)
 
-* run the create command on the deploy and service for the app
-* use port-forwarding to run the app on port8080
+* monolithic:
+  * create a deployment file and a service file for the app
+  * run the create command on both of the files for the app
+  * use port-forwarding to run the app on port 8080
+  * check the web page
+* 2-tier:
+  * within you deploy and service files add a new deployment/service for the app
+  * modify your app deployment to include the MONGODB_URI environment variable and give it the corresponding value
+  * rerun or apply the changes
+  * re-use port-forwarding to run the app on port 8080
+  * re-check the web page it should now be in global mode
