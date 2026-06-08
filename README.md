@@ -248,6 +248,7 @@
 ## Task 2: Deploy on three apps on one cloud instance running minikube 
 
 * example service and deploy files for each app can be found in the k8s-yaml-definitions/vm-apps-example folder
+* when you log into the vm run `minikube start` to start minikube if you don't your command won't work
 
 1. App 1: 
    1. on your ec2 instance set up a service and deploy file for your image
@@ -256,14 +257,17 @@
    4. in the nginx sites-available/default file add "proxypass http://[minikubeip]:30001" in the location block - this uses nginx as a reverse proxy to allow the browser to connect to the cluster
    5. reload nginx to make sure the change was applied
    6. go to http://{public ip} and you should see the webpage
+   7. ![dream-team](/Images/dreamteam.PNG)
 2. App 2:
    1. edit your vm security group to allow traffic on port 9000
    2. create a service and deploy file for app2
    3. in a seperate terminal on the same vm and run `minikube start` and run `minikube tunnel`
+      * minikube tunnel is used to give an external ip to the loadbalancer services (in this case app 2 and 3)
    4. in nginx sites-available/default add a new server block below the default one that listens on port 9000
    5. add a location block to the server block and add "proxypass http://[minikubeip]:30002"
    6. reload nginx to make sure the changes are applied
    7. go to http://{public ip}:9000 and you should see the webpage
+   8. ![wonderland](/Images/wonderland.PNG)
 3. App 3:
    1. create a service and deploy for app3
    2. in nginx sites-available/default and a new location block below the default one
@@ -274,3 +278,24 @@
    5. add "proxypass http://[minikubeip]:[nodeport]"
    6. reload nginx to make sure the changes are applied
    7. go to http://{public ip}/hello and you should see the webpage
+   8. ![hello-minikube](/Images/hello-minikube.PNG)
+
+* once finished don't forget to run `kubectl delete -f [file]` on each of your files
+
+## Task 3: Use Kubernetes to deploy the Sparta test app in the cloud 
+
+1. use your service, deploy, hpa and pv files from previous tasks and copy them over to the vm
+   * set the storage of the pv and pvc to 100Mi
+   * set the hpa to min 2 and max 10 replicas
+   * set the nodePort of the app to port 30001
+2. run `minikube ip` to get he ip of the minikube cluster
+3. edit the nginx sites-available/default file default location block to `proxy pass http://[minikubeip]:30001` and restart nginx
+4. go to the public ip of the vm and you should see the app running
+5. add a score to the scoreboard and delete and recreate the pv and pvc to check if the db is persitent
+6. download apache bench and in a seperate terminal run `kubectl get hpa -w` and in the original terminal run a load testing command
+![sparta-app-hpa](/Images/sparta-app-hpa.PNG)
+1. make sure that `minikube start` happens automatically on re-start of the instance
+     1. in the /etc/systemd/system/ make a minikube.service file
+         * an example file is in the vm-apps-example/sparta-app folder
+     2. enable the service
+     3. check the service status if it is enabled then it will run when the vm starts up and start minikube
